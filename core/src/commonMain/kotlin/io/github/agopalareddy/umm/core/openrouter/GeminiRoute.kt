@@ -104,7 +104,7 @@ class GeminiRoute(
         private const val GOOGLE_NAME = "gemini-transcribe-1"
 
         /** Dated 0 so "Always the newest" never picks a model that needs a second key. */
-        val MODEL = ModelInfo("google-direct/$GOOGLE_NAME", "Google: Gemini Transcribe 1 (your Google key)", 0, null, null)
+        val MODEL = ModelInfo("google-direct/$GOOGLE_NAME", "Google: Gemini Transcribe 1", 0, null, null)
         val DEFAULT_BASE_URL: HttpUrl = "https://generativelanguage.googleapis.com/v1beta".toHttpUrl()
         private val JSON_MEDIA_TYPE = "application/json".toMediaType()
         private val json = Json { ignoreUnknownKeys = true }

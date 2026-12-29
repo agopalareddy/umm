@@ -7,7 +7,8 @@ date after a dash, then one `- ` line per change. A line may start with a short 
 ## 1.4.0
 
 - **Dictionary.** Add names, places and jargon under Settings → Dictionary and Umm spells them your way. The list syncs between your devices.
-- **Gemini Transcribe 1.** Use Google's newest transcription model with your own Google API key: Settings → Models → Choose my own.
+- **Gemini Transcribe 1.** Use Google's newest transcription model with your own Google API key: Settings → Models → My own.
+- **Clearer Models page.** Each step shows the model in use and its backup by name, and choosing your own opens a full list with prices, search and company filters.
 - **API keys page.** See, add, replace and remove your OpenRouter and Google keys in one place. It replaces the Account page, and Settings is now grouped into sections.
 
 ## 1.3.1 - 2026-10-16

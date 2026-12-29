@@ -27,6 +27,8 @@ object Routes {
     const val APPEARANCE = "settings/appearance"
     const val CATEGORIES = "settings/categories"
     const val MODELS = "settings/models"
+    const val MODELS_SPEECH = "settings/models/speech"
+    const val MODELS_CLEANUP = "settings/models/cleanup"
     const val STATS = "settings/stats"
     const val SYNC = "settings/sync"
     const val HISTORY = "history"
@@ -84,6 +86,8 @@ fun UmmNavHost(
         composable(Routes.SYNC) { SyncPage(back) }
         composable(Routes.CATEGORIES) { CategoriesScreen(back) }
         composable(Routes.MODELS) { ModelsScreen(back, open) }
+        composable(Routes.MODELS_SPEECH) { ModelPickerPage(speech = true, back) }
+        composable(Routes.MODELS_CLEANUP) { ModelPickerPage(speech = false, back) }
         composable(Routes.HISTORY) { HistoryScreen(back) }
         composable(Routes.ABOUT) { AboutPage(back, open) }
         composable(Routes.WHATS_NEW) { WhatsNewPage(back) }
