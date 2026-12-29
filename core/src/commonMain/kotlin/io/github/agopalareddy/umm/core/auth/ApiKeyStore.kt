@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** How the key got here, shown on the Account page. */
+/** How the key got here, shown on the API keys page. */
 enum class KeySource { SIGNED_IN, PASTED, DEVELOPER }
 
 /** Holds one of the user's API keys, encrypted at rest: the OpenRouter key unless [name] says otherwise. */

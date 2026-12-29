@@ -19,7 +19,7 @@ object Routes {
     const val ONBOARDING = "onboarding"
     const val HOME = "home"
     const val SETTINGS = "settings"
-    const val ACCOUNT = "settings/account"
+    const val KEYS = "settings/keys"
     const val DICTATION = "settings/dictation"
     const val BUBBLE = "settings/bubble"
     const val LANGUAGES = "settings/languages"
@@ -65,7 +65,6 @@ fun UmmNavHost(
     platformRoutes: NavGraphBuilder.(NavController) -> Unit = {},
 ) {
     val umm = LocalUmm.current
-    val key by umm.apiKeyStore.key.collectAsStateWithLifecycle()
     val settings by umm.settings.settings.collectAsStateWithLifecycle(UmmSettings())
     val scope = rememberCoroutineScope()
     val back: () -> Unit = { nav.popBackStack() }
@@ -75,8 +74,8 @@ fun UmmNavHost(
     NavHost(nav, startDestination = startRoute) {
         platformRoutes(nav)
         composable(Routes.HOME) { HomeScreen(home, open) }
-        composable(Routes.SETTINGS) { SettingsHome(settings, key != null, extraSettings, back, open) }
-        composable(Routes.ACCOUNT) { AccountPage(back, onConnect, { umm.apiKeyStore.set(it) }) { umm.apiKeyStore.clear() } }
+        composable(Routes.SETTINGS) { SettingsHome(settings, extraSettings, back, open) }
+        composable(Routes.KEYS) { KeysPage(back, onConnect) }
         composable(Routes.DICTATION) { DictationPage(settings, back, change) }
         composable(Routes.LANGUAGES) { LanguagesPage(settings, back, change) }
         composable(Routes.DICTIONARY) { DictionaryPage(settings, back, change) }
@@ -84,7 +83,7 @@ fun UmmNavHost(
         composable(Routes.STATS) { StatsPage(settings, back, change, sampleData) }
         composable(Routes.SYNC) { SyncPage(back) }
         composable(Routes.CATEGORIES) { CategoriesScreen(back) }
-        composable(Routes.MODELS) { ModelsScreen(back) }
+        composable(Routes.MODELS) { ModelsScreen(back, open) }
         composable(Routes.HISTORY) { HistoryScreen(back) }
         composable(Routes.ABOUT) { AboutPage(back, open) }
         composable(Routes.WHATS_NEW) { WhatsNewPage(back) }

@@ -40,7 +40,7 @@ recent Android phone, with a say in which models do the work.
 account, so there is no subscription. In testing, a short dictation cost about $0.0004
 (`gpt-4o-mini-transcribe` plus `gemini-3.5-flash-lite`). At 100 dictations a day, that is roughly $1.20 a month,
 compared with $15 a month for [Wispr Flow Pro](https://wisprflow.ai/pricing). You can set a hard monthly credit
-limit on your OpenRouter key, and Umm shows what you have spent this month on its Account page.
+limit on your OpenRouter key, and Umm shows what you have spent this month on its API keys page.
 
 **It runs on phones the alternatives don't.** Umm needs Android 10 or newer. Gboard's Rambler is currently
 [limited to the Pixel 11 series](https://support.google.com/gboard/answer/17468539), and Wispr Flow for Android

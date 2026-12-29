@@ -25,7 +25,7 @@ You say: "Um, so, can we meet at five, no, six tomorrow?"
 Umm types: "Can we meet at 6 tomorrow?"
 
 PAY FOR WHAT YOU USE
-Umm runs on your own OpenRouter account, so there is no subscription. A short dictation costs about $0.0004. At 100 dictations a day, that is roughly $1.20 a month. Set a monthly credit limit on your OpenRouter key, and see what you have spent on Umm's Account page.
+Umm runs on your own OpenRouter account, so there is no subscription. A short dictation costs about $0.0004. At 100 dictations a day, that is roughly $1.20 a month. Set a monthly credit limit on your OpenRouter key, and see what you have spent on Umm's API keys page.
 
 YOU CHOOSE HOW MUCH IT REWRITES
 Four cleanup levels: Raw, Light, Formatted, and Polished. Set a level per app category. Messaging defaults to Light, email and notes to Formatted, and you can move any app between categories from the keyboard.
