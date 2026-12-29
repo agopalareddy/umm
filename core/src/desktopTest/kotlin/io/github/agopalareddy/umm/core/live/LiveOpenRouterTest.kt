@@ -79,6 +79,31 @@ class LiveOpenRouterTest {
         assertTrue(out, out.split(Regex("\\s+")).size < 40)
     }
 
+    /** The client retries without key terms when a model refuses them, so count requests to see a refusal. */
+    @Test fun sttModelAcceptsKeyterms() {
+        var requests = 0
+        val http = OpenRouterClient.defaultHttp().newBuilder().addInterceptor { chain ->
+            requests++
+            chain.proceed(chain.request()).also { if (!it.isSuccessful) println("STT $sttModel ${it.code}: ${it.peekBody(2000).string()}") }
+        }.build()
+        val counting = OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { key }
+        val out = runBlocking { counting.transcribe(sttModel, clip("en_short"), "m4a", null, listOf("Aadarsha", "OpenRouter")) }
+        println("STT $sttModel keyterms cost=${out.costUsd}: ${out.text}")
+        assertTrue(normalize(out.text).contains("tomorrow"))
+        assertEquals("the model refused key terms", 1, requests)
+    }
+
+    @Test fun dictionaryFixesMisheardNamesOnly() {
+        val system = PromptBuilder.systemPrompt(
+            CleanupLevel.LIGHT, ScriptPreference.LATIN, LanguageChoice.Auto, listOf("Aadarsha", "OpenRouter", "Kwame"),
+        )
+        val raw = "tell a darsha the open rooter key expired"
+        val out = runBlocking { client.complete(cleanupModel, system, PromptBuilder.userMessage(raw), 0.2) }.text
+        println("CLEAN $cleanupModel dictionary: $out")
+        assertTrue(out, out.contains("Aadarsha") && out.contains("OpenRouter"))
+        assertFalse("added an unspoken term: $out", out.contains("Kwame"))
+    }
+
     private val emoji = Regex("[\\u2764\\x{1F300}-\\x{1FAFF}]")
 
     @Test fun spokenEmojiRequestBecomesTheEmoji() {

@@ -1,6 +1,7 @@
 package io.github.agopalareddy.umm.desktop
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
@@ -150,6 +151,7 @@ private fun sidebarItems() = listOf(
     SidebarItem(Icons.Rounded.AutoAwesome, "Models", Routes.MODELS),
     SidebarItem(Icons.Rounded.Mic, "Dictation", Routes.DICTATION),
     SidebarItem(Icons.Rounded.Translate, "Languages", Routes.LANGUAGES),
+    SidebarItem(Icons.AutoMirrored.Rounded.MenuBook, "Dictionary", Routes.DICTIONARY),
     SidebarItem(Icons.Rounded.Palette, "Appearance", Routes.APPEARANCE),
     SidebarItem(Icons.Rounded.AccountCircle, "Account", Routes.ACCOUNT),
     SidebarItem(Icons.Rounded.Sync, "Sync", Routes.SYNC),

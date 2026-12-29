@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Category
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -27,9 +29,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -50,6 +54,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.agopalareddy.umm.core.cleanup.CleanupLevel
+import io.github.agopalareddy.umm.core.cleanup.Dictionary
 import io.github.agopalareddy.umm.ui.LocalUmm
 import io.github.agopalareddy.umm.core.data.ThemeMode
 import io.github.agopalareddy.umm.core.data.UmmSettings
@@ -81,6 +86,12 @@ fun SettingsHome(
         }
         val languages = settings.keyboardLanguages.joinToString { LANGUAGES[it] ?: it }
         NavRow(Icons.Default.Translate, "Languages", languages) { onOpen(Routes.LANGUAGES) }
+        val words = when (val n = settings.dictionary.size) {
+            0 -> "Names and words Umm should spell your way"
+            1 -> "1 word"
+            else -> "$n words"
+        }
+        NavRow(Icons.AutoMirrored.Filled.MenuBook, "Dictionary", words) { onOpen(Routes.DICTIONARY) }
         NavRow(Icons.Default.Category, "App categories", "Cleanup level and script per app") { onOpen(Routes.CATEGORIES) }
         NavRow(Icons.Default.AutoAwesome, "Models", settings.modelMode.label() + if (settings.zdrOnly) " · zero data retention" else "") { onOpen(Routes.MODELS) }
         NavRow(Icons.Default.Palette, "Appearance", settings.themeMode.label() + if (settings.dynamicColor) " · dynamic theme" else "") { onOpen(Routes.APPEARANCE) }
@@ -274,6 +285,47 @@ fun LanguagesPage(settings: UmmSettings, onBack: () -> Unit, onChange: SettingsC
                     },
                 ) {
                     Text(name)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun DictionaryPage(settings: UmmSettings, onBack: () -> Unit, onChange: SettingsChange) {
+    var text by remember { mutableStateOf("") }
+    val terms = settings.dictionary
+    val full = terms.size >= Dictionary.MAX_TERMS
+    Page("Dictionary", onBack) {
+        Text("Add names, places and jargon that Umm gets wrong. They are sent to OpenRouter with each dictation as spelling hints.")
+        // More than one line is fine: pasting a list adds every line.
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text("Word or phrase, one per line") },
+            supportingText = {
+                Text(if (full) "The dictionary is full. Remove a word to add another." else "${terms.size} of ${Dictionary.MAX_TERMS}")
+            },
+            enabled = !full,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        )
+        Button(
+            onClick = {
+                val added = Dictionary.parse(text)
+                onChange { it.copy(dictionary = Dictionary.add(it.dictionary, added)) }
+                text = ""
+            },
+            enabled = !full && text.isNotBlank(),
+        ) { Text("Add") }
+        if (terms.isNotEmpty()) {
+            Section("Your words") {
+                terms.forEach { term ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(term, Modifier.weight(1f))
+                        IconButton(onClick = { onChange { it.copy(dictionary = it.dictionary - term) } }) {
+                            Icon(Icons.Default.Close, contentDescription = "Remove $term")
+                        }
+                    }
                 }
             }
         }

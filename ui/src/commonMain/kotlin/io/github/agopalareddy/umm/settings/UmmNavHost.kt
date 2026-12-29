@@ -23,6 +23,7 @@ object Routes {
     const val DICTATION = "settings/dictation"
     const val BUBBLE = "settings/bubble"
     const val LANGUAGES = "settings/languages"
+    const val DICTIONARY = "settings/dictionary"
     const val APPEARANCE = "settings/appearance"
     const val CATEGORIES = "settings/categories"
     const val MODELS = "settings/models"
@@ -78,6 +79,7 @@ fun UmmNavHost(
         composable(Routes.ACCOUNT) { AccountPage(back, onConnect, { umm.apiKeyStore.set(it) }) { umm.apiKeyStore.clear() } }
         composable(Routes.DICTATION) { DictationPage(settings, back, change) }
         composable(Routes.LANGUAGES) { LanguagesPage(settings, back, change) }
+        composable(Routes.DICTIONARY) { DictionaryPage(settings, back, change) }
         composable(Routes.APPEARANCE) { AppearancePage(settings, back, change) }
         composable(Routes.STATS) { StatsPage(settings, back, change, sampleData) }
         composable(Routes.SYNC) { SyncPage(back) }

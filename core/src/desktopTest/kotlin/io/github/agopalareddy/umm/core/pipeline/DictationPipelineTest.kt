@@ -58,8 +58,10 @@ class DictationPipelineTest {
     private fun CoroutineScope.pipeline() =
         DictationPipeline(
             this, audio, api, { planCalls++; plan }, history, tmp.root, retryDelayMs = { 0 }, stats = stats, clock = { now },
-            onDataPolicyBlocked = { dataPolicyBlocks++ },
+            onDataPolicyBlocked = { dataPolicyBlocks++ }, dictionary = { dictionary },
         )
+
+    private var dictionary = emptyList<String>()
 
     private var dataPolicyBlocks = 0
 
@@ -316,6 +318,23 @@ class DictationPipelineTest {
         p.start(request(CleanupLevel.RAW, LanguageChoice.Fixed("hi")))
         p.awaitEnd()
         assertEquals("hi", api.transcribeCalls.single().third)
+    }
+
+    @Test fun dictionaryReachesTranscriptionCleanupAndReclean() = runTest {
+        audio.amplitudes = speechThenSilence
+        dictionary = listOf("Aadarsha")
+        api.transcribeResults += "hi a darsha"
+        api.completeResults += "Hi Aadarsha."
+        val p = backgroundScope.pipeline()
+        p.start(request())
+        val done = p.awaitEnd() as DictationState.Done
+        assertEquals(listOf("Aadarsha"), api.keytermCalls.single())
+        assertTrue(api.completeCalls.single().second.contains("- Aadarsha"))
+
+        dictionary = listOf("Adarsha")
+        api.completeResults += "Hi Adarsha."
+        p.reclean(done.historyId, CleanupLevel.POLISHED, ScriptPreference.LATIN)
+        assertTrue(api.completeCalls.last().second.contains("- Adarsha"))
     }
 
     @Test fun startWhileBusyIsIgnored() = runTest {

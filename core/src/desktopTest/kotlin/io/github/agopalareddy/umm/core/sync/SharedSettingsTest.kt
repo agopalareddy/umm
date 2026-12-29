@@ -15,6 +15,7 @@ class SharedSettingsTest {
             defaultLevel = CleanupLevel.POLISHED,
             defaultLanguage = "hi",
             keyboardLanguages = listOf("hi", "te"),
+            dictionary = listOf("Aadarsha", "Smith, Jones & Co"),
             modelMode = ModelMode.MANUAL,
             manualSttModel = "custom/stt",
             manualCleanupModel = "custom/cleanup",
@@ -22,7 +23,7 @@ class SharedSettingsTest {
             silenceTimeoutSec = 7,
         )
 
-        assertEquals(8, SharedSettings.keys.size)
+        assertEquals(9, SharedSettings.keys.size)
 
         for (key in SharedSettings.keys) {
 

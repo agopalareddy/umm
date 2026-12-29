@@ -4,7 +4,14 @@ import kotlinx.serialization.Serializable
 
 /** The OpenRouter operations Umm needs. Implemented by [OpenRouterClient]; faked in tests. */
 interface OpenRouterApi {
-    suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription
+    /** [keyterms] are names and terms to listen for; a model that can't use them transcribes without them. */
+    suspend fun transcribe(
+        model: String,
+        audio: ByteArray,
+        format: String,
+        language: String?,
+        keyterms: List<String> = emptyList(),
+    ): Transcription
     suspend fun complete(model: String, system: String, user: String, temperature: Double): Completion
     suspend fun listModels(outputModalities: String? = null): List<ModelInfo>
 

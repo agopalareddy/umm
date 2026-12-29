@@ -50,8 +50,11 @@ class FakeApi : OpenRouterApi {
     val transcribeCalls = mutableListOf<Triple<String, String, String?>>() // model, format, language
     val completeCalls = mutableListOf<Triple<String, String, String>>()    // model, system, user
 
-    override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription {
+    val keytermCalls = mutableListOf<List<String>>()
+
+    override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?, keyterms: List<String>): Transcription {
         transcribeCalls += Triple(model, format, language)
+        keytermCalls += keyterms
         return when (val r = transcribeResults.removeFirst()) {
             is Throwable -> throw r
             else -> Transcription(r as String, transcribeCost)

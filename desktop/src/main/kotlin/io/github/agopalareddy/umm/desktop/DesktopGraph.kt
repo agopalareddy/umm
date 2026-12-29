@@ -207,6 +207,7 @@ class DesktopGraph(
         audioDir = File(paths.dataDir, "audio"),
         stats = stats,
         onDataPolicyBlocked = { dataPolicy.markEnforced() },
+        dictionary = { settings.settings.first().dictionary },
     )
 
     /** The shared screens' services; History's retry and re-clean use a pipeline that never records. */

@@ -225,6 +225,7 @@ class AppGraph(
             audioDir = File(app.filesDir, "audio"),
             stats = stats,
             onDataPolicyBlocked = { dataPolicy.markEnforced() },
+            dictionary = { settings.settings.first().dictionary },
         ).also(::deliverResults)
     }
 

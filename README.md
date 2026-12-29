@@ -133,6 +133,7 @@ Umm types:  "Can we meet at 6 tomorrow?"
 - Double-tap the mic to keep recording until you tap **Finish**.
 - The chips above the mic change the cleanup level for this dictation, cycle languages, or move the current app to
   another category.
+- Add names and jargon it gets wrong in Settings → Dictionary.
 - If the network fails, the audio is kept for a retry. If you have left the text field by the time the text is
   ready, it goes to the clipboard. History keeps your last 50 dictations.
 
@@ -159,7 +160,7 @@ Umm can sync your dictation history, usage statistics, and shared settings acros
 - **Pairing:** In Settings → Sync, tap **Pair a device** to display a QR code and pairing code. On your other device, tap **Pair a device** and scan the QR code (Android) or paste the pairing code (Android and desktop). You can optionally choose to share your OpenRouter key during pairing so you don't have to enter it again.
 - **End-to-end encrypted:** All sync data is encrypted with AES-256-GCM using an authenticated group key shared only among your paired devices. Public relays and network eavesdroppers cannot read your data.
 - **Direct Wi-Fi & Nostr relays:** Devices sync directly over your local network using mDNS when connected to the same Wi-Fi. When on different networks, they sync asynchronously through public Nostr relays. Both transports are enabled by default and can be toggled individually in Sync settings.
-- **Scope:** History (up to 50 items per device), word and cost statistics, and shared preferences (cleanup levels, language choices, silence timeout) stay in sync. Audio recordings are never synced. Deletions propagate to all devices in the group.
+- **Scope:** History (up to 50 items per device), word and cost statistics, and shared preferences (cleanup levels, language choices, dictionary, silence timeout) stay in sync. Audio recordings are never synced. Deletions propagate to all devices in the group.
 - **Stopping sync:** Tap **Leave group** in Settings → Sync to remove a device and stop syncing. You can also turn off the Wi-Fi or Relays switches individually.
 
 ## How it works

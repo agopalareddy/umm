@@ -4,6 +4,10 @@ This file is the "What's new" page in the app and the top of each release's note
 Umm: what changed for them, in plain words. One `## version` heading per release, newest first, with an optional
 date after a dash, then one `- ` line per change. A line may start with a short `**bold title.**`.
 
+## 1.4.0
+
+- **Dictionary.** Add names, places and jargon under Settings → Dictionary and Umm spells them your way. The list syncs between your devices.
+
 ## 1.3.1 - 2026-10-16
 
 - Updated a library used by the QR code scanner for pairing devices.
