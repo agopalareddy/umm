@@ -15,11 +15,11 @@
 </head>
 <body>
 <h1>Umm privacy policy</h1>
-<p class="meta">Effective October 11, 2026</p>
+<p class="meta">Effective December 29, 2026</p>
 
 <p>Umm is a voice typing app for Android and Linux desktop made by Aadarsha Gopala Reddy. This policy explains what Umm does with your
 data. The short version: Umm has no server and no account. Your recordings go from your device to OpenRouter, using
-your own OpenRouter key, and nowhere else.</p>
+your own OpenRouter key, and nowhere else, unless you choose to use Google's Gemini Transcribe 1 (see below).</p>
 
 <h2>What Umm records and sends</h2>
 <p>Umm records from the microphone only while its keyboard, floating button, or desktop shortcut is actively listening. When you stop talking, Umm sends
@@ -28,16 +28,20 @@ OpenRouter again to be cleaned up (unless you choose the Raw level). OpenRouter 
 provider, such as OpenAI, Mistral, or Google, to do the work. Umm sends these requests with your OpenRouter key,
 so they fall under your agreement with OpenRouter and its
 <a href="https://openrouter.ai/privacy">privacy policy</a>.</p>
+<p>If you pick Gemini Transcribe 1 in Settings → Models and add your own Google API key, Umm sends your recordings and
+dictionary words straight to Google's Gemini API to be transcribed, instead of to OpenRouter. Those requests fall under
+<a href="https://ai.google.dev/gemini-api/terms">Google's terms</a>; on Google's free tier, Google may use them to
+improve its products. If Google can't transcribe a recording, Umm sends it to OpenRouter as usual.</p>
 <p>If a recording contains no speech, Umm discards it on the device and sends nothing.</p>
 <p>If you turn on zero data retention in your OpenRouter account's privacy settings, or choose "Zero data retention
 only" in Umm, Umm only uses models from providers that do not keep your data. To detect the account setting, Umm
 sends OpenRouter a few bytes of invalid audio; it contains nothing from your microphone.</p>
-<p>Umm also asks OpenRouter for your key's name, spending, and credit limit to show them on the Account page, and
+<p>Umm also asks OpenRouter for your key's name, spending, and credit limit to show them on the API keys page, and
 for the list of available models.</p>
 
 <h2>What stays on your device</h2>
 <ul>
-  <li>Your OpenRouter key, encrypted with a key held in the Android Keystore or your desktop system keyring.</li>
+  <li>Your OpenRouter key, and your Google key if you add one, encrypted with a key held in the Android Keystore or your desktop system keyring.</li>
   <li>Your settings, app categories, and the names of apps you assigned to them.</li>
   <li>The text of your last 50 dictations (History), and usage statistics such as word counts, durations, and
       cost (which sync between your devices only if you turn on sync).</li>
@@ -80,8 +84,8 @@ Umm uses this permission solely to:</p>
 </ul>
 <p>Umm never reads the text of a field that Android reports as a password field. Over those fields the floating
 button hides and refuses to record. Umm never reads or stores anything else on your screen. No screen content is ever
-saved or sent off your phone. As with the keyboard, only your spoken audio and its transcript go to OpenRouter with
-your key.</p>
+saved or sent off your phone. As with the keyboard, only your spoken audio and its transcript go to OpenRouter (or
+Google, if you chose Gemini Transcribe 1) with your key.</p>
 <p>If a field does not accept text directly, or it changed before the text was ready, Umm puts the dictated text on
 the clipboard. It never reads the clipboard. In the first case it pastes the text from there, replacing what the
 clipboard held.</p>

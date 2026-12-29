@@ -17,6 +17,7 @@ import io.github.agopalareddy.umm.core.data.HistoryRepository
 import io.github.agopalareddy.umm.core.data.ModelMode
 import io.github.agopalareddy.umm.core.data.SettingsRepository
 import io.github.agopalareddy.umm.core.data.buildUmmDatabase
+import io.github.agopalareddy.umm.core.openrouter.GeminiRoute
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterApi
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterClient
 import io.github.agopalareddy.umm.core.pipeline.DictationPipeline
@@ -70,13 +71,14 @@ class AppGraph(
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val clock: () -> Long = System::currentTimeMillis
 
-    val apiKeyStore: ApiKeyStore by lazy {
-        ApiKeyStore(SharedPreferencesKeyValueStore(app.getSharedPreferences("secure", Context.MODE_PRIVATE)), apiCipher)
-    }
+    private val secureStore by lazy { SharedPreferencesKeyValueStore(app.getSharedPreferences("secure", Context.MODE_PRIVATE)) }
+    val apiKeyStore: ApiKeyStore by lazy { ApiKeyStore(secureStore, apiCipher) }
+    val geminiKeyStore: ApiKeyStore by lazy { ApiKeyStore(secureStore, apiCipher, ApiKeyStore.GEMINI) }
     val http by lazy { OpenRouterClient.defaultHttp() }
-    val openRouter: OpenRouterApi by lazy {
-        OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { apiKeyStore.get() }
+    val gemini by lazy {
+        GeminiRoute(OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { apiKeyStore.get() }, http) { geminiKeyStore.get() }
     }
+    val openRouter: OpenRouterApi get() = gemini
 
     val database by lazy { buildUmmDatabase(app) }
     val syncMeta by lazy { SyncMeta(database) }
@@ -225,6 +227,7 @@ class AppGraph(
             audioDir = File(app.filesDir, "audio"),
             stats = stats,
             onDataPolicyBlocked = { dataPolicy.markEnforced() },
+            dictionary = { settings.settings.first().dictionary },
         ).also(::deliverResults)
     }
 
@@ -259,6 +262,8 @@ fun AppGraph.services(context: Context) = UmmServices(
     modelCatalog = modelCatalog,
     recommendations = recommendations,
     openRouter = openRouter,
+    gemini = gemini,
+    geminiKeyStore = geminiKeyStore,
     lazyPipeline = lazy { pipeline },
     modelPlan = ::modelPlan,
     platform = AndroidPlatform(context, scanCode = scanPairingCode(context)),

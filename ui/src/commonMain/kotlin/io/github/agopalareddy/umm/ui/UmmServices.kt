@@ -5,6 +5,7 @@ import io.github.agopalareddy.umm.core.auth.ApiKeyStore
 import io.github.agopalareddy.umm.core.data.CategoryRepository
 import io.github.agopalareddy.umm.core.data.HistoryRepository
 import io.github.agopalareddy.umm.core.data.SettingsRepository
+import io.github.agopalareddy.umm.core.openrouter.GeminiRoute
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterApi
 import io.github.agopalareddy.umm.core.pipeline.DictationPipeline
 import io.github.agopalareddy.umm.core.policy.DataPolicyRepository
@@ -25,6 +26,8 @@ class UmmServices(
     val modelCatalog: ModelCatalog,
     val recommendations: RecommendationRepository,
     val openRouter: OpenRouterApi,
+    val gemini: GeminiRoute,
+    val geminiKeyStore: ApiKeyStore,
     /** Retries and re-cleans History items; lazy because creating the pipeline starts its work. */
     lazyPipeline: Lazy<DictationPipeline>,
     val modelPlan: suspend () -> ModelPlan,

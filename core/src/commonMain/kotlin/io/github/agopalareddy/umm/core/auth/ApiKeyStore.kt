@@ -5,11 +5,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** How the key got here, shown on the Account page. */
+/** How the key got here, shown on the API keys page. */
 enum class KeySource { SIGNED_IN, PASTED, DEVELOPER }
 
-/** Holds the user's OpenRouter key, encrypted at rest. */
-class ApiKeyStore(private val store: KeyValueStore, private val cipher: SecretCipher) {
+/** Holds one of the user's API keys, encrypted at rest: the OpenRouter key unless [name] says otherwise. */
+class ApiKeyStore(
+    private val store: KeyValueStore,
+    private val cipher: SecretCipher,
+    private val name: String = "openrouter_key",
+) {
+    private val sourceName = "${name}_source"
+
     private val _key = MutableStateFlow(load())
     val key: StateFlow<String?> = _key.asStateFlow()
 
@@ -20,31 +26,31 @@ class ApiKeyStore(private val store: KeyValueStore, private val cipher: SecretCi
 
     fun set(key: String, source: KeySource = KeySource.PASTED) {
         val blob = cipher.encrypt(key.toByteArray(Charsets.UTF_8))
-        store.putString(PREF, Base64.getEncoder().encodeToString(blob))
-        store.putString(SOURCE, source.name)
+        store.putString(name, Base64.getEncoder().encodeToString(blob))
+        store.putString(sourceName, source.name)
         _key.value = key
         _source.value = source
     }
 
     fun clear() {
-        store.remove(PREF, SOURCE)
+        store.remove(name, sourceName)
         _key.value = null
         _source.value = null
     }
 
     private fun loadSource(): KeySource =
-        store.getString(SOURCE)?.let { runCatching { KeySource.valueOf(it) }.getOrNull() } ?: KeySource.PASTED
+        store.getString(sourceName)?.let { runCatching { KeySource.valueOf(it) }.getOrNull() } ?: KeySource.PASTED
 
     private fun load(): String? {
-        val stored = store.getString(PREF) ?: return null
+        val stored = store.getString(name) ?: return null
         return runCatching {
             String(cipher.decrypt(Base64.getDecoder().decode(stored)), Charsets.UTF_8)
         }.getOrNull()
     }
 
     companion object {
-        private const val PREF = "openrouter_key"
-        private const val SOURCE = "openrouter_key_source"
+        /** Where the optional Google key for Gemini Transcribe is kept. */
+        const val GEMINI = "gemini_key"
 
         /** "sk-or-v1-…cdef": enough to recognize a key, not enough to use it. */
         fun mask(key: String): String {

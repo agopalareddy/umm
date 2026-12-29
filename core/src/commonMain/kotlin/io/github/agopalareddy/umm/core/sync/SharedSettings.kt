@@ -1,6 +1,7 @@
 package io.github.agopalareddy.umm.core.sync
 
 import io.github.agopalareddy.umm.core.cleanup.CleanupLevel
+import io.github.agopalareddy.umm.core.cleanup.Dictionary
 import io.github.agopalareddy.umm.core.data.ModelMode
 import io.github.agopalareddy.umm.core.data.UmmSettings
 
@@ -8,6 +9,7 @@ object SharedSettings {
     const val KEY_DEFAULT_LEVEL = "default_level"
     const val KEY_DEFAULT_LANGUAGE = "default_language"
     const val KEY_KEYBOARD_LANGUAGES = "keyboard_languages"
+    const val KEY_DICTIONARY = "dictionary"
     const val KEY_MODEL_MODE = "model_mode"
     const val KEY_MANUAL_STT_MODEL = "manual_stt_model"
     const val KEY_MANUAL_CLEANUP_MODEL = "manual_cleanup_model"
@@ -18,6 +20,7 @@ object SharedSettings {
         KEY_DEFAULT_LEVEL,
         KEY_DEFAULT_LANGUAGE,
         KEY_KEYBOARD_LANGUAGES,
+        KEY_DICTIONARY,
         KEY_MODEL_MODE,
         KEY_MANUAL_STT_MODEL,
         KEY_MANUAL_CLEANUP_MODEL,
@@ -29,6 +32,7 @@ object SharedSettings {
         KEY_DEFAULT_LEVEL -> s.defaultLevel.name
         KEY_DEFAULT_LANGUAGE -> s.defaultLanguage
         KEY_KEYBOARD_LANGUAGES -> s.keyboardLanguages.joinToString(",")
+        KEY_DICTIONARY -> Dictionary.format(s.dictionary)
         KEY_MODEL_MODE -> s.modelMode.name
         KEY_MANUAL_STT_MODEL -> s.manualSttModel ?: ""
         KEY_MANUAL_CLEANUP_MODEL -> s.manualCleanupModel ?: ""
@@ -41,6 +45,7 @@ object SharedSettings {
         KEY_DEFAULT_LEVEL -> s.copy(defaultLevel = CleanupLevel.valueOf(value))
         KEY_DEFAULT_LANGUAGE -> s.copy(defaultLanguage = value)
         KEY_KEYBOARD_LANGUAGES -> s.copy(keyboardLanguages = value.split(",").filter { it.isNotBlank() })
+        KEY_DICTIONARY -> s.copy(dictionary = Dictionary.parse(value))
         KEY_MODEL_MODE -> s.copy(modelMode = ModelMode.valueOf(value))
         KEY_MANUAL_STT_MODEL -> s.copy(manualSttModel = value.ifEmpty { null })
         KEY_MANUAL_CLEANUP_MODEL -> s.copy(manualCleanupModel = value.ifEmpty { null })

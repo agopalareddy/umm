@@ -62,6 +62,7 @@ class SettingsRepositoryTest {
             switchBackAfterInsert = false,
             defaultLanguage = "hi",
             keyboardLanguages = listOf("auto", "en", "hi"),
+            dictionary = listOf("Aadarsha", "Smith, Jones & Co"),
             modelMode = ModelMode.MANUAL,
             manualSttModel = "a/stt",
             manualCleanupModel = "b/chat",

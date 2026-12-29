@@ -25,7 +25,7 @@ class DictateCommandTest {
 
     private class FakeApi : OpenRouterApi {
         val formats = mutableListOf<String>()
-        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription {
+        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?, keyterms: List<String>): Transcription {
             formats += format
             return Transcription("um hello", 0.0003)
         }

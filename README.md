@@ -40,7 +40,7 @@ recent Android phone, with a say in which models do the work.
 account, so there is no subscription. In testing, a short dictation cost about $0.0004
 (`gpt-4o-mini-transcribe` plus `gemini-3.5-flash-lite`). At 100 dictations a day, that is roughly $1.20 a month,
 compared with $15 a month for [Wispr Flow Pro](https://wisprflow.ai/pricing). You can set a hard monthly credit
-limit on your OpenRouter key, and Umm shows what you have spent this month on its Account page.
+limit on your OpenRouter key, and Umm shows what you have spent this month on its API keys page.
 
 **It runs on phones the alternatives don't.** Umm needs Android 10 or newer. Gboard's Rambler is currently
 [limited to the Pixel 11 series](https://support.google.com/gboard/answer/17468539), and Wispr Flow for Android
@@ -133,6 +133,7 @@ Umm types:  "Can we meet at 6 tomorrow?"
 - Double-tap the mic to keep recording until you tap **Finish**.
 - The chips above the mic change the cleanup level for this dictation, cycle languages, or move the current app to
   another category.
+- Add names and jargon it gets wrong in Settings → Dictionary.
 - If the network fails, the audio is kept for a retry. If you have left the text field by the time the text is
   ready, it goes to the clipboard. History keeps your last 50 dictations.
 
@@ -159,7 +160,7 @@ Umm can sync your dictation history, usage statistics, and shared settings acros
 - **Pairing:** In Settings → Sync, tap **Pair a device** to display a QR code and pairing code. On your other device, tap **Pair a device** and scan the QR code (Android) or paste the pairing code (Android and desktop). You can optionally choose to share your OpenRouter key during pairing so you don't have to enter it again.
 - **End-to-end encrypted:** All sync data is encrypted with AES-256-GCM using an authenticated group key shared only among your paired devices. Public relays and network eavesdroppers cannot read your data.
 - **Direct Wi-Fi & Nostr relays:** Devices sync directly over your local network using mDNS when connected to the same Wi-Fi. When on different networks, they sync asynchronously through public Nostr relays. Both transports are enabled by default and can be toggled individually in Sync settings.
-- **Scope:** History (up to 50 items per device), word and cost statistics, and shared preferences (cleanup levels, language choices, silence timeout) stay in sync. Audio recordings are never synced. Deletions propagate to all devices in the group.
+- **Scope:** History (up to 50 items per device), word and cost statistics, and shared preferences (cleanup levels, language choices, dictionary, silence timeout) stay in sync. Audio recordings are never synced. Deletions propagate to all devices in the group.
 - **Stopping sync:** Tap **Leave group** in Settings → Sync to remove a device and stop syncing. You can also turn off the Wi-Fi or Relays switches individually.
 
 ## How it works
@@ -183,6 +184,8 @@ The full [privacy policy](https://agopalareddy.github.io/umm/privacy/) is short.
 - Audio and text go only to OpenRouter, with your key. Turn on "Zero data retention only" in Settings → Models to
   use only providers that don't keep your data. If your OpenRouter account already requires it, Umm detects that,
   tells you, and switches automatically.
+- The one exception is Gemini Transcribe 1, which OpenRouter doesn't offer. If you pick it and add your own Google
+  API key, your audio goes straight to Google instead.
 - Your key is encrypted on your device with an Android Keystore key or system keyring and is never logged.
 - The optional floating button uses Android's Accessibility permission to see the selected text field and its app and to insert text. It never reads the text of password fields and never stores screen content. Only your speech and its transcript go to OpenRouter.
 - History, stats, and any audio kept for a retry stay on the device. Retry audio is deleted once it succeeds, or

@@ -121,7 +121,7 @@ fun HomeScreen(home: HomeSetup, onOpen: (String) -> Unit) {
     ) {
         val connected = umm.apiKeyStore.key.collectAsStateWithLifecycle().value != null
         AssistChip(
-            onClick = { onOpen(Routes.ACCOUNT) },
+            onClick = { onOpen(Routes.KEYS) },
             label = { Text(if (connected) "OpenRouter connected" else "OpenRouter not connected") },
             leadingIcon = {
                 Icon(

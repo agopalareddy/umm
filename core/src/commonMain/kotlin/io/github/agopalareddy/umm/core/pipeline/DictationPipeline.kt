@@ -41,6 +41,7 @@ class DictationPipeline(
     private val stats: StatsRepository? = null,
     private val clock: () -> Long = System::currentTimeMillis,
     private val onDataPolicyBlocked: suspend () -> Unit = {},
+    private val dictionary: suspend () -> List<String> = { emptyList() },
 ) {
     private val _state = MutableStateFlow<DictationState>(DictationState.Idle)
     val state: StateFlow<DictationState> = _state.asStateFlow()
@@ -199,7 +200,8 @@ class DictationPipeline(
             models = plan()
             val bytes = withContext(Dispatchers.IO) { file.readBytes() }
             val code = (language as? LanguageChoice.Fixed)?.iso639_1
-            val (model, transcription) = withFallback(models.stt) { model -> api.transcribe(model, bytes, file.extension, code) }
+            val terms = dictionary()
+            val (model, transcription) = withFallback(models.stt) { model -> api.transcribe(model, bytes, file.extension, code, terms) }
             sttModel = model
             costUsd = transcription.costUsd
             transcription.text.trim()
@@ -298,7 +300,7 @@ class DictationPipeline(
         script: ScriptPreference,
         language: LanguageChoice,
     ): Pair<String, Completion> {
-        val system = PromptBuilder.systemPrompt(level, script, language)
+        val system = PromptBuilder.systemPrompt(level, script, language, dictionary())
         return withFallback(models) { model ->
             api.complete(model, system, PromptBuilder.userMessage(raw), TEMPERATURE)
         }

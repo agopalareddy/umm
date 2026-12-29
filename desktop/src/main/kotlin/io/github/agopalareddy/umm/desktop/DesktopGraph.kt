@@ -11,6 +11,7 @@ import io.github.agopalareddy.umm.core.data.ModelMode
 import io.github.agopalareddy.umm.core.data.SettingsRepository
 import io.github.agopalareddy.umm.core.data.buildSettingsStore
 import io.github.agopalareddy.umm.core.data.buildUmmDatabase
+import io.github.agopalareddy.umm.core.openrouter.GeminiRoute
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterApi
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterClient
 import io.github.agopalareddy.umm.core.pipeline.DictationPipeline
@@ -80,8 +81,13 @@ class DesktopGraph(
         val store = if (envKey == null) keyring ?: InMemoryKeyValueStore() else InMemoryKeyValueStore()
         ApiKeyStore(store, PassThroughCipher).apply { envKey?.let { set(it, KeySource.DEVELOPER) } }
     }
+    val geminiKeyStore = ApiKeyStore(keyring ?: InMemoryKeyValueStore(), PassThroughCipher, ApiKeyStore.GEMINI)
     val http by lazy { OpenRouterClient.defaultHttp() }
-    val openRouter: OpenRouterApi = api ?: OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { apiKeyStore.get() }
+    val gemini = GeminiRoute(
+        api ?: OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { apiKeyStore.get() },
+        http,
+    ) { geminiKeyStore.get() }
+    val openRouter: OpenRouterApi = gemini
 
     val database by lazy { buildUmmDatabase(File(paths.dataDir, "umm.db")) }
     val syncMeta by lazy { SyncMeta(database) }
@@ -207,6 +213,7 @@ class DesktopGraph(
         audioDir = File(paths.dataDir, "audio"),
         stats = stats,
         onDataPolicyBlocked = { dataPolicy.markEnforced() },
+        dictionary = { settings.settings.first().dictionary },
     )
 
     /** The shared screens' services; History's retry and re-clean use a pipeline that never records. */
@@ -220,6 +227,8 @@ class DesktopGraph(
         modelCatalog = modelCatalog,
         recommendations = recommendations,
         openRouter = openRouter,
+        gemini = gemini,
+        geminiKeyStore = geminiKeyStore,
         lazyPipeline = lazy { pipeline(NoMicrophone) },
         modelPlan = ::modelPlan,
         platform = platform,

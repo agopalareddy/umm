@@ -1,7 +1,7 @@
 package io.github.agopalareddy.umm.desktop
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Category
@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Sync
@@ -148,10 +149,11 @@ private fun sidebarItems() = listOf(
     SidebarItem(Icons.Rounded.History, "History", Routes.HISTORY),
     SidebarItem(Icons.Rounded.Category, "Categories", Routes.CATEGORIES),
     SidebarItem(Icons.Rounded.AutoAwesome, "Models", Routes.MODELS),
+    SidebarItem(Icons.Rounded.Key, "API keys", Routes.KEYS),
     SidebarItem(Icons.Rounded.Mic, "Dictation", Routes.DICTATION),
     SidebarItem(Icons.Rounded.Translate, "Languages", Routes.LANGUAGES),
+    SidebarItem(Icons.AutoMirrored.Rounded.MenuBook, "Dictionary", Routes.DICTIONARY),
     SidebarItem(Icons.Rounded.Palette, "Appearance", Routes.APPEARANCE),
-    SidebarItem(Icons.Rounded.AccountCircle, "Account", Routes.ACCOUNT),
     SidebarItem(Icons.Rounded.Sync, "Sync", Routes.SYNC),
     SidebarItem(Icons.Rounded.Computer, "Desktop", DesktopRoutes.SETTINGS),
     SidebarItem(Icons.Rounded.Info, "About", Routes.ABOUT),

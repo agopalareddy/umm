@@ -79,7 +79,7 @@ class DictationControllerTest {
         @Volatile var cleaned = "Hello"
         @Volatile var cleanupError: Exception? = null
         @Volatile var transcribeGate: CompletableDeferred<Unit>? = null
-        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription {
+        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?, keyterms: List<String>): Transcription {
             transcribeGate?.await()
             return Transcription(transcript, 0.0)
         }

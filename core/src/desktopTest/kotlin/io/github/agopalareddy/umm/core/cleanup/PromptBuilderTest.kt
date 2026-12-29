@@ -45,6 +45,15 @@ class PromptBuilderTest {
         }
     }
 
+    @Test fun dictionaryTermsAreListedOnlyWhenThereAreSome() {
+        for (level in listOf(LIGHT, FORMATTED, POLISHED)) {
+            val p = PromptBuilder.systemPrompt(level, LATIN, LanguageChoice.Auto, listOf("Aadarsha", "OpenRouter"))
+            listOf("- Aadarsha\n- OpenRouter", "never add a term that was not spoken")
+                .forEach { assertTrue("$level missing '$it'", p.contains(it)) }
+            assertTrue(!prompt(level).contains("Dictionary:"))
+        }
+    }
+
     @Test fun levelSpecificBehavior() {
         assertTrue(prompt(LIGHT).contains("Do not rephrase"))
         assertTrue(prompt(FORMATTED).contains("bullet"))

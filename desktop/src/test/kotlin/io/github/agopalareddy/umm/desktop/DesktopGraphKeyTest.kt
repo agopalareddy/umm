@@ -23,7 +23,7 @@ class DesktopGraphKeyTest {
     @get:Rule val tmp = TemporaryFolder()
 
     private object UnusedApi : OpenRouterApi {
-        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription = error("unused")
+        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?, keyterms: List<String>): Transcription = error("unused")
         override suspend fun complete(model: String, system: String, user: String, temperature: Double): Completion = error("unused")
         override suspend fun listModels(outputModalities: String?): List<ModelInfo> = emptyList()
         override suspend fun exchangeAuthCode(code: String, codeVerifier: String): String = error("unused")

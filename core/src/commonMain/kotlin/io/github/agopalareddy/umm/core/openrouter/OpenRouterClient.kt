@@ -7,7 +7,9 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -25,7 +27,27 @@ class OpenRouterClient(
     private val apiKey: suspend () -> String?,
 ) : OpenRouterApi {
 
-    override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription {
+    override suspend fun transcribe(
+        model: String,
+        audio: ByteArray,
+        format: String,
+        language: String?,
+        keyterms: List<String>,
+    ): Transcription = try {
+        requestTranscription(model, audio, format, language, keyterms)
+    } catch (e: OpenRouterException.Unexpected) {
+        // OpenRouter answers 400 when the model can't use the hints or they are too long. They must never cost a dictation.
+        if (e.status != 400 || keyterms.isEmpty()) throw e
+        requestTranscription(model, audio, format, language, emptyList())
+    }
+
+    private suspend fun requestTranscription(
+        model: String,
+        audio: ByteArray,
+        format: String,
+        language: String?,
+        keyterms: List<String>,
+    ): Transcription {
         val body = buildJsonObject {
             put("model", model)
             putJsonObject("input_audio") {
@@ -33,6 +55,14 @@ class OpenRouterClient(
                 put("format", format)
             }
             if (language != null) put("language", language)
+            if (keyterms.isNotEmpty()) {
+                // OpenAI's speech models refuse keyterms and take a vocabulary prompt instead.
+                if (model.startsWith("openai/")) {
+                    put("prompt", "Expected vocabulary: " + keyterms.joinToString(", "))
+                } else {
+                    put("keyterms", JsonArray(keyterms.map(::JsonPrimitive)))
+                }
+            }
         }
         val response = json.decodeFromString<TranscriptionResponse>(post("audio/transcriptions", body, authenticated = true))
         return Transcription(response.text, response.usage?.cost)

@@ -59,6 +59,31 @@ class OpenRouterClientTest {
         assertEquals("hi", server.takeRequest().json()["language"]!!.jsonPrimitive.content)
     }
 
+    @Test fun transcribeSendsKeytermsOnlyWhenThereAreSome() = runTest {
+        enqueue("""{"text":"a"}""")
+        enqueue("""{"text":"b"}""")
+        client().transcribe("m/stt", byteArrayOf(1), "m4a", null, listOf("Aadarsha", "Umm"))
+        client().transcribe("m/stt", byteArrayOf(1), "m4a", null)
+        assertEquals(listOf("Aadarsha", "Umm"), server.takeRequest().json()["keyterms"]!!.jsonArray.map { it.jsonPrimitive.content })
+        assertFalse(server.takeRequest().json().containsKey("keyterms"))
+    }
+
+    @Test fun transcribeSendsOpenAiModelsAVocabularyPrompt() = runTest {
+        enqueue("""{"text":"a"}""")
+        client().transcribe("openai/gpt-4o-mini-transcribe", byteArrayOf(1), "m4a", null, listOf("Aadarsha", "Umm"))
+        val body = server.takeRequest().json()
+        assertEquals("Expected vocabulary: Aadarsha, Umm", body["prompt"]!!.jsonPrimitive.content)
+        assertFalse(body.containsKey("keyterms"))
+    }
+
+    @Test fun transcribeDropsKeytermsTheModelRejects() = runTest {
+        enqueue("""{"error":{"message":"keyterms not supported"}}""", 400)
+        enqueue("""{"text":"hello"}""")
+        assertEquals("hello", client().transcribe("m/stt", byteArrayOf(1), "m4a", null, listOf("Umm")).text)
+        assertTrue(server.takeRequest().json().containsKey("keyterms"))
+        assertFalse(server.takeRequest().json().containsKey("keyterms"))
+    }
+
     @Test fun completeSendsSystemAndUserMessages() = runTest {
         enqueue("""{"choices":[{"message":{"content":"Clean."}}],"usage":{"cost":0.00012}}""")
         val out = client().complete("m/chat", "sys", "usr", 0.2)

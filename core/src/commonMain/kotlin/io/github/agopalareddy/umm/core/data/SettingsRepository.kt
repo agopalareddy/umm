@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.agopalareddy.umm.core.cleanup.CleanupLevel
+import io.github.agopalareddy.umm.core.cleanup.Dictionary
 import io.github.agopalareddy.umm.core.stats.DashboardRange
 import io.github.agopalareddy.umm.core.sync.ChangeRecorder
 import io.github.agopalareddy.umm.core.sync.SharedSettings
@@ -36,6 +37,8 @@ data class UmmSettings(
     val switchBackAfterInsert: Boolean = true,
     val defaultLanguage: String = "auto",
     val keyboardLanguages: List<String> = listOf("auto", "en"),
+    /** Names and terms to spell the user's way; see [Dictionary]. */
+    val dictionary: List<String> = emptyList(),
     val modelMode: ModelMode = ModelMode.RECOMMENDED,
     val manualSttModel: String? = null,
     val manualCleanupModel: String? = null,
@@ -114,6 +117,7 @@ class SettingsRepository(
         this[SWITCH_BACK] = next.switchBackAfterInsert
         this[DEFAULT_LANGUAGE] = next.defaultLanguage
         this[KEYBOARD_LANGUAGES] = next.keyboardLanguages.joinToString(",")
+        this[DICTIONARY] = Dictionary.format(next.dictionary)
         this[MODEL_MODE] = next.modelMode.name
         next.manualSttModel?.let { this[MANUAL_STT] = it } ?: this.remove(MANUAL_STT)
         next.manualCleanupModel?.let { this[MANUAL_CLEANUP] = it } ?: this.remove(MANUAL_CLEANUP)
@@ -167,6 +171,7 @@ class SettingsRepository(
             defaultLanguage = this[DEFAULT_LANGUAGE] ?: defaults.defaultLanguage,
             keyboardLanguages = this[KEYBOARD_LANGUAGES]?.split(",")?.filter { it.isNotBlank() }
                 ?: defaults.keyboardLanguages,
+            dictionary = this[DICTIONARY]?.let(Dictionary::parse) ?: defaults.dictionary,
             modelMode = this[MODEL_MODE]?.let { runCatching { ModelMode.valueOf(it) }.getOrNull() } ?: defaults.modelMode,
             manualSttModel = this[MANUAL_STT],
             manualCleanupModel = this[MANUAL_CLEANUP],
@@ -205,6 +210,7 @@ class SettingsRepository(
         val SWITCH_BACK = booleanPreferencesKey("switch_back_after_insert")
         val DEFAULT_LANGUAGE = stringPreferencesKey("default_language")
         val KEYBOARD_LANGUAGES = stringPreferencesKey("keyboard_languages")
+        val DICTIONARY = stringPreferencesKey("dictionary")
         val MODEL_MODE = stringPreferencesKey("model_mode")
         val MANUAL_STT = stringPreferencesKey("manual_stt_model")
         val MANUAL_CLEANUP = stringPreferencesKey("manual_cleanup_model")

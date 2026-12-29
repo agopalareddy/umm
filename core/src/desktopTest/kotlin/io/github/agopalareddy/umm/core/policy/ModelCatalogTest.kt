@@ -30,7 +30,7 @@ class ModelCatalogTest {
             if (fail) throw OpenRouterException.Timeout
             return models
         }
-        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?): Transcription = error("unused")
+        override suspend fun transcribe(model: String, audio: ByteArray, format: String, language: String?, keyterms: List<String>): Transcription = error("unused")
         override suspend fun complete(model: String, system: String, user: String, temperature: Double): Completion = error("unused")
         override suspend fun exchangeAuthCode(code: String, codeVerifier: String): String = error("unused")
         override suspend fun keyInfo(): KeyInfo = error("unused")
