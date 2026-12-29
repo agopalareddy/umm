@@ -51,4 +51,15 @@ class ApiKeyStoreTest {
         assertNull(store.key.value)
         assertNull(ApiKeyStore(prefs, xor).get())
     }
+
+    @Test fun geminiKeyIsKeptApartFromTheOpenRouterKey() {
+        ApiKeyStore(prefs, xor).set("sk-or-1")
+        val gemini = ApiKeyStore(prefs, xor, ApiKeyStore.GEMINI)
+        assertNull(gemini.get())
+        gemini.set("g-1")
+        assertEquals("sk-or-1", ApiKeyStore(prefs, xor).get())
+        assertEquals("g-1", ApiKeyStore(prefs, xor, ApiKeyStore.GEMINI).get())
+        gemini.clear()
+        assertEquals("sk-or-1", ApiKeyStore(prefs, xor).get())
+    }
 }

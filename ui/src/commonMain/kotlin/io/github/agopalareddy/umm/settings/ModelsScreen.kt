@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -32,8 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.agopalareddy.umm.core.auth.ApiKeyStore
 import io.github.agopalareddy.umm.core.data.ModelMode
 import io.github.agopalareddy.umm.core.data.UmmSettings
+import io.github.agopalareddy.umm.core.openrouter.GeminiRoute
 import io.github.agopalareddy.umm.core.openrouter.ModelInfo
 import io.github.agopalareddy.umm.core.policy.DataPolicy
 import io.github.agopalareddy.umm.core.policy.ModelPlan
@@ -41,6 +44,7 @@ import io.github.agopalareddy.umm.core.policy.Recommendation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.draw.alpha
 import io.github.agopalareddy.umm.ui.LocalUmm
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
@@ -130,10 +134,12 @@ fun ModelsScreen(onBack: () -> Unit) {
         }
         if (settings.modelMode == ModelMode.MANUAL) {
             val allows: (String) -> Boolean = { id -> p?.allows(id) ?: true }
-            ModelPicker("Speech-to-text model", settings.manualSttModel, allows, { umm.modelCatalog.sttModels() }) { id ->
+            val sttModels = suspend { umm.modelCatalog.sttModels()?.let { listOf(GeminiRoute.MODEL) + it } }
+            ModelPicker("Speech-to-text model", settings.manualSttModel, allows, sttModels) { id ->
                 val pick = { scope.launch { umm.settings.update { it.copy(manualSttModel = id) } }; Unit }
                 if (allows(id)) pick() else warning = ZdrWarning(id, pick)
             }
+            if (settings.manualSttModel == GeminiRoute.MODEL.id) GoogleKeySection()
             ModelPicker("Cleanup model", settings.manualCleanupModel, allows, { umm.modelCatalog.chatModels() }) { id ->
                 val pick = { scope.launch { umm.settings.update { it.copy(manualCleanupModel = id) } }; Unit }
                 if (allows(id)) pick() else warning = ZdrWarning(id, pick)
@@ -154,6 +160,37 @@ fun ModelsScreen(onBack: () -> Unit) {
             confirmButton = { TextButton(onClick = { warning = null; w.proceed() }) { Text("Pick anyway") } },
             dismissButton = { TextButton(onClick = { warning = null }) { Text("Cancel") } },
         )
+    }
+}
+
+/** The user's own Google key, which Gemini Transcribe 1 needs. Kept on this device only. */
+@Composable
+private fun GoogleKeySection() {
+    val umm = LocalUmm.current
+    val scope = rememberCoroutineScope()
+    val key by umm.geminiKeyStore.key.collectAsStateWithLifecycle()
+    val status by produceState("Checking your key…", key) {
+        val current = key
+        value = "Checking your key…"
+        value = when (current?.let { umm.gemini.accepts(it) }) {
+            true -> "Google accepts this key."
+            false -> "Google rejected this key, so Umm uses the fallback model."
+            null -> if (current == null) "Until you add a key, Umm uses the fallback model." else "Couldn't reach Google to check this key."
+        }
+    }
+    Section("Google API key") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "Gemini Transcribe 1 sends your audio straight to Google with your own key from Google AI Studio. " +
+                    "Add the key on each device you use. On Google's free tier, Google may use your audio to improve its products.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            key?.let { Text("Key: ${ApiKeyStore.mask(it)}") }
+            Text(status, style = MaterialTheme.typography.bodySmall)
+            // The desktop keyring can block, so keep it off the UI thread.
+            PasteKeyField("Paste a Google API key") { scope.launch(Dispatchers.IO) { umm.geminiKeyStore.set(it) } }
+            if (key != null) TextButton(onClick = { scope.launch(Dispatchers.IO) { umm.geminiKeyStore.clear() } }) { Text("Remove key") }
+        }
     }
 }
 
@@ -232,7 +269,8 @@ private fun ModelPicker(
                         Column(Modifier.fillMaxWidth().clickable { onPick(m.id) }.alpha(if (ok) 1f else 0.45f).padding(vertical = 8.dp)) {
                             Text(m.name, fontWeight = if (m.id == selected) FontWeight.Bold else FontWeight.Normal)
                             val note = if (ok) "" else " · no ZDR"
-                            Text("${m.id} · input ${m.promptPrice ?: "?"} · output ${m.completionPrice ?: "?"}$note", style = MaterialTheme.typography.bodySmall)
+                            val price = if (m == GeminiRoute.MODEL) "billed by Google" else "input ${m.promptPrice ?: "?"} · output ${m.completionPrice ?: "?"}"
+                            Text("${m.id} · $price$note", style = MaterialTheme.typography.bodySmall)
                         }
                     }
                 }

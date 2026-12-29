@@ -184,6 +184,8 @@ The full [privacy policy](https://agopalareddy.github.io/umm/privacy/) is short.
 - Audio and text go only to OpenRouter, with your key. Turn on "Zero data retention only" in Settings → Models to
   use only providers that don't keep your data. If your OpenRouter account already requires it, Umm detects that,
   tells you, and switches automatically.
+- The one exception is Gemini Transcribe 1, which OpenRouter doesn't offer. If you pick it and add your own Google
+  API key, your audio goes straight to Google instead.
 - Your key is encrypted on your device with an Android Keystore key or system keyring and is never logged.
 - The optional floating button uses Android's Accessibility permission to see the selected text field and its app and to insert text. It never reads the text of password fields and never stores screen content. Only your speech and its transcript go to OpenRouter.
 - History, stats, and any audio kept for a retry stay on the device. Retry audio is deleted once it succeeds, or

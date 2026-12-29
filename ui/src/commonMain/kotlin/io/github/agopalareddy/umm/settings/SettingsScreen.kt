@@ -129,10 +129,11 @@ fun AccountPage(onBack: () -> Unit, onConnect: () -> Unit, onPasteKey: (String) 
             if (key != null) OutlinedButton(onClick = { confirmDisconnect = true }) { Text("Disconnect") }
         }
         Spacer(Modifier.height(8.dp))
-        PasteKeyField(onPasteKey)
+        PasteKeyField(onSave = onPasteKey)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Umm uses your own OpenRouter account. Audio and text go only to OpenRouter.",
+            "Umm uses your own OpenRouter account. Audio and text go only to OpenRouter, unless you pick Gemini " +
+                "Transcribe 1 under Models: then audio goes to Google.",
             style = MaterialTheme.typography.bodySmall,
         )
     }

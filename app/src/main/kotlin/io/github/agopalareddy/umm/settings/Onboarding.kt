@@ -49,7 +49,7 @@ internal fun OnboardingScreen(
         }
         Step(2, "Allow the microphone", status.micGranted, "Allow microphone", onRequestMic)
         Step(3, "Connect OpenRouter", status.keyConnected, "Connect with OpenRouter", onConnect) {
-            PasteKeyField(onPasteKey)
+            PasteKeyField(onSave = onPasteKey)
         }
         val context = androidx.compose.ui.platform.LocalContext.current
         Text(

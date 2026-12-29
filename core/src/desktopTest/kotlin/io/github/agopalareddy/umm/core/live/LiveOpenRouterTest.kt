@@ -4,6 +4,7 @@ import io.github.agopalareddy.umm.core.cleanup.CleanupLevel
 import io.github.agopalareddy.umm.core.cleanup.LanguageChoice
 import io.github.agopalareddy.umm.core.cleanup.PromptBuilder
 import io.github.agopalareddy.umm.core.cleanup.ScriptPreference
+import io.github.agopalareddy.umm.core.openrouter.GeminiRoute
 import io.github.agopalareddy.umm.core.openrouter.OpenRouterClient
 import java.io.File
 import kotlin.time.measureTimedValue
@@ -11,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -21,10 +23,13 @@ import org.junit.Test
  * Override models with -PsttModel=… / -PcleanupModel=…; defaults come from models/recommended.json.
  */
 class LiveOpenRouterTest {
-    private val key: String = System.getenv("OPENROUTER_API_KEY")
-        ?: File("../.env").readLines().first { it.startsWith("OPENROUTER_API_KEY=") }
-            .substringAfter('=').trim().removeSurrounding("\"")
-    private val client = OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, OpenRouterClient.defaultHttp()) { key }
+    private fun secret(name: String): String = System.getenv(name)
+        ?: File("../.env").readLines().first { it.startsWith("$name=") }.substringAfter('=').trim().removeSurrounding("\"")
+    private val key = secret("OPENROUTER_API_KEY")
+    private val client = client(OpenRouterClient.defaultHttp())
+
+    private fun client(http: OkHttpClient) =
+        GeminiRoute(OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { key }, http) { secret("GEMINI_API_KEY") }
 
     private val recommended by lazy { Json.parseToJsonElement(File("../models/recommended.json").readText()).jsonObject }
     private fun primary(kind: String) = recommended[kind]!!.jsonObject["primary"]!!.jsonPrimitive.content
@@ -86,7 +91,7 @@ class LiveOpenRouterTest {
             requests++
             chain.proceed(chain.request()).also { if (!it.isSuccessful) println("STT $sttModel ${it.code}: ${it.peekBody(2000).string()}") }
         }.build()
-        val counting = OpenRouterClient(OpenRouterClient.DEFAULT_BASE_URL, http) { key }
+        val counting = client(http)
         val out = runBlocking { counting.transcribe(sttModel, clip("en_short"), "m4a", null, listOf("Aadarsha", "OpenRouter")) }
         println("STT $sttModel keyterms cost=${out.costUsd}: ${out.text}")
         assertTrue(normalize(out.text).contains("tomorrow"))
